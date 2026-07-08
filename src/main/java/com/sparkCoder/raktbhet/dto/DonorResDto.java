@@ -1,10 +1,9 @@
 package com.sparkCoder.raktbhet.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
-@Data
+@Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor
 public class DonorResDto {
@@ -12,6 +11,7 @@ public class DonorResDto {
         private String donorId;
         private Integer raktbhetId;
         private String name;
+        private String password;
         private Integer age;
         private String gender;
         private String bloodGrp;

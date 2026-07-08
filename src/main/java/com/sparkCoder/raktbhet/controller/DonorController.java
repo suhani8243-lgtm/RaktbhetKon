@@ -2,9 +2,14 @@ package com.sparkCoder.raktbhet.controller;
 
 import com.sparkCoder.raktbhet.dto.DonorReqDto;
 import com.sparkCoder.raktbhet.dto.DonorResDto;
+import com.sparkCoder.raktbhet.entity.AddressEntity;
 import com.sparkCoder.raktbhet.service.DonorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +20,7 @@ import java.util.List;
 @RequestMapping("/donors")
 public class DonorController {
 
+
     private static Logger logger=LoggerFactory.getLogger(DonorController.class);
         private final DonorService donorService;
 
@@ -22,7 +28,7 @@ public class DonorController {
             this.donorService = donorService;
         }
 
-        @PostMapping
+        @PostMapping("save")
         public ResponseEntity<?> createDonor(@Validated @RequestBody DonorReqDto req) {
 
             logger.info("Donar is created");
@@ -60,6 +66,11 @@ public class DonorController {
             logger.info(" Donor Get  By Blood Group created");
             List<DonorResDto> list = donorService.findByBloodGrp(bloodGrp);
             return ResponseEntity.ok(list);
+        }
+        @GetMapping("/search")
+        public ResponseEntity<Page<DonorResDto>>getAddress(@Validated @RequestParam String city, @RequestParam String pincode, @RequestParam String state , @RequestParam Integer pagenumber, @RequestParam Integer pagesize) {
+
+        return ResponseEntity.ok( donorService.getAddress(city, pincode, state,pagenumber,pagesize));
         }
 
         @DeleteMapping("/{id}")

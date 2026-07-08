@@ -15,11 +15,13 @@ public class AddressEntity {
         @Id
         @GeneratedValue(strategy = GenerationType.IDENTITY)
         private Long id;
-        private String city;
+
+        private String pincode;
         private String state;
+        private String city;
         private String country;
         private String landMark;
-        private String pincode;
+
 
 
     }

@@ -1,17 +1,18 @@
 package com.sparkCoder.raktbhet.dto;
 
+import jakarta.persistence.Table;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
-@Data
+@Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Valid
+@Table(name = "donor")
 public class DonorReqDto {
 
     @NotBlank(message="Name cannot be blank")

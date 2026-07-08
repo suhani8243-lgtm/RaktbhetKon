@@ -2,20 +2,29 @@ package com.sparkCoder.raktbhet.service;
 
 import com.sparkCoder.raktbhet.dto.DonorReqDto;
 import com.sparkCoder.raktbhet.dto.DonorResDto;
+import com.sparkCoder.raktbhet.entity.AddressEntity;
+import com.sparkCoder.raktbhet.entity.AllDataEntity;
 import com.sparkCoder.raktbhet.entity.DonorEntity;
 import com.sparkCoder.raktbhet.mapper.DonorMapper;
+import com.sparkCoder.raktbhet.repository.AllDataRepository;
 import com.sparkCoder.raktbhet.repository.DonorRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static java.util.Arrays.stream;
+
 @Service
-@Transactional
 public class DonorServiceImpl implements DonorService {
 
     private static final Logger logger= LoggerFactory.getLogger(DonorServiceImpl.class);
@@ -28,11 +37,13 @@ public class DonorServiceImpl implements DonorService {
             this.donorMapper = donorMapper;
         }
 
+    @Autowired
+    private BCryptPasswordEncoder bCryptPasswordEncoder;
 
-       /* public DonorServiceImpl(DonorRepository donorRepository, DonorMapper donorMapper) {
-            this.donorRepository = donorRepository;
-            this.donorMapper = donorMapper;
-        }*/
+        @Autowired
+        private AllDataRepository allDataRepository;
+
+
 
         @Override
         public DonorResDto createDonor(DonorReqDto createDTO) {
@@ -45,17 +56,11 @@ public class DonorServiceImpl implements DonorService {
             DonorEntity entity = donorMapper.toEntityFromCreate(createDTO);
             // Password is stored as provided (no encryption) per request
 
-            // Ensure raktbhetId is set: if not provided, generate next available number
-            if (entity.getRaktbhetId() == null) {
-                Optional<DonorEntity> top = donorRepository.findTopByOrderByRaktbhetIdDesc();
-                int next = 1;
-                if (top.isPresent() && top.get().getRaktbhetId() != null) {
-                    next = top.get().getRaktbhetId() + 1;
-                }
-                entity.setRaktbhetId(next);
-            }
 
             DonorEntity saved = donorRepository.save(entity);
+
+            AllDataEntity user = AllDataEntity.builder().userName(entity.getName()).password(bCryptPasswordEncoder.encode(entity.getPassword())).role("DONOR").build();
+            allDataRepository.save(user);
             return donorMapper.toDto(saved);
         }
 
@@ -83,7 +88,29 @@ public class DonorServiceImpl implements DonorService {
             return donorRepository.findByBloodGrp(bloodGrp).stream().map(donorMapper::toDto).collect(Collectors.toList());
         }
 
-        @Override
+    @Override
+    public Page<DonorResDto> getAddress(String city, String pincode, String state, Integer pagenumber, Integer pagesize) {
+
+        Pageable pageable = PageRequest.of(pagenumber, pagesize);
+        Page<DonorEntity> donorPage = donorRepository.findByPincodeAndStateAndCity(pincode, state, city, pageable);
+
+        return donorPage.map(donorMapper::toDto);
+    }
+
+    @Override
+    public List<DonorResDto> getMatched(String donorId) {
+
+        DonorEntity donor = donorRepository.findById(donorId).orElseThrow(() -> new RuntimeException("Donor Not Found"));
+        List<DonorEntity> donorList = donorRepository.findMatchedDonors(
+                donor.getBloodGrp(),
+                donor.getAddress().getCity(),
+                donor.getAddress().getState(),
+                donor.getAddress().getPincode(),
+                donor.getDonorId());
+
+        return donorList.stream().map(donorMapper::toDto).toList();
+    }
+    @Override
         public void deleteById(String donorId)
         {
             logger.info("Donor data deletedbyId successfully");

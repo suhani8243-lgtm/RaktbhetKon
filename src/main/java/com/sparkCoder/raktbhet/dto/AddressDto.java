@@ -16,13 +16,18 @@ public class AddressDto {
     @NotNull(message="Id cannot be null")
     private Long id;
 
-    @NotBlank(message="City cannot be blank")
-    @Size(min=2,max=50, message="City must be between 2 and 50 characters")
-    private String city;
+
+    @NotBlank(message="Pincode cannot be blank")
+    @Size(min=6, max=6, message="Pincode must be 6 characters")
+    private String pincode;
 
     @NotBlank(message="State cannot be blank")
     @Size(min =2,max=50, message="State must be between 2 and 50 characters")
     private String state;
+
+    @NotBlank(message="City cannot be blank")
+    @Size(min=2,max=50, message="City must be between 2 and 50 characters")
+    private String city;
 
     @NotBlank(message="Country cannot be blank")
     @Size(min=2, max=50, message="Country must be between 2 and 50 characters")
@@ -32,9 +37,7 @@ public class AddressDto {
     @Size(min=3, max=100, message="LandMark must be between 3 and 100 characters")
     private String landMark;
 
-    @NotBlank(message="Pincode cannot be blank")
-    @Size(min=6, max=6, message="Pincode must be 6 characters")
-    private String pincode;
+
     }
 
 
